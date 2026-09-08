@@ -5,30 +5,41 @@
 
   let mapContainer: HTMLDivElement
   let map: any
-  let eventsData: any[] = []
+  let markers: any[] = []
   let summary: any = {}
   let loading = true
+  let errorMessage = ''
 
   // Mapbox token!
   import { PUBLIC_MAPBOX_TOKEN } from '$env/static/public'
-  mapboxgl.accessToken =
-    PUBLIC_MAPBOX_TOKEN ||
-    'pk.eyJ1IjoiZXhhbXBsZSIsImEiOiJjbGV4YW1wbGUifQ.example'
+  mapboxgl.accessToken = PUBLIC_MAPBOX_TOKEN
 
   onMount(async () => {
+    // Fail loudly rather than letting Mapbox return an opaque 401
+    if (!PUBLIC_MAPBOX_TOKEN) {
+      console.error('PUBLIC_MAPBOX_TOKEN is not set — the map cannot load.')
+      errorMessage = 'Map unavailable: missing Mapbox token.'
+      loading = false
+      return
+    }
+
     // Fetch displacement events data
     try {
       const response = await fetch('/api/events')
       const data = await response.json()
 
       if (data.success) {
-        eventsData = data.data
+        markers = data.markers
         summary = data.summary
         loading = false
         initializeMap()
+      } else {
+        errorMessage = data.error ?? 'Failed to load displacement data.'
+        loading = false
       }
     } catch (error) {
       console.error('Failed to load events data:', error)
+      errorMessage = 'Failed to load displacement data.'
       loading = false
     }
   })
@@ -52,23 +63,24 @@
   }
 
   function addDisplacementMarkers() {
-    // Create GeoJSON from events data
+    // One feature per real location. Several events can share a coordinate —
+    // they travel together in `events` and are listed in a grouped popup.
     const geojsonData = {
       type: 'FeatureCollection',
-      features: eventsData.map((event) => ({
+      features: markers.map((marker) => ({
         type: 'Feature',
         geometry: {
           type: 'Point',
-          coordinates: [event.longitude, event.latitude],
+          coordinates: [marker.longitude, marker.latitude],
         },
         properties: {
-          id: event.id,
-          figure: event.figure,
-          date: event.displacement_date,
-          location: event.locations_name,
-          popup_text: event.standard_popup_text,
-          source_url: event.source_url,
-          sources: event.sources,
+          figure: marker.display_figure,
+          type: marker.type,
+          precise: marker.precise,
+          event_count: marker.events.length,
+          location: marker.events[0]?.location_name ?? '',
+          // Mapbox flattens nested properties, so carry the list as JSON
+          events: JSON.stringify(marker.events),
         },
       })),
     }
@@ -80,6 +92,11 @@
       cluster: true,
       clusterMaxZoom: 14,
       clusterRadius: 50,
+      // a marker can hold several reports, so point_count counts locations,
+      // not events — sum the reports so cluster labels match the header total
+      clusterProperties: {
+        event_total: ['+', ['get', 'event_count']],
+      },
     })
 
     // Add cluster circles
@@ -91,14 +108,14 @@
       paint: {
         'circle-color': [
           'step',
-          ['get', 'point_count'],
+          ['get', 'event_total'],
           '#4a7c7b',
           10,
           '#1f4e4d',
           30,
           '#0a2625',
         ],
-        'circle-radius': ['step', ['get', 'point_count'], 20, 10, 30, 30, 40],
+        'circle-radius': ['step', ['get', 'event_total'], 20, 10, 30, 30, 40],
         'circle-opacity': 0.85,
         'circle-stroke-width': 0,
       },
@@ -111,7 +128,7 @@
       source: 'displacement-events',
       filter: ['has', 'point_count'],
       layout: {
-        'text-field': '{point_count_abbreviated}',
+        'text-field': ['to-string', ['get', 'event_total']],
         'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Bold'],
         'text-size': 12,
       },
@@ -127,18 +144,37 @@
       source: 'displacement-events',
       filter: ['!', ['has', 'point_count']],
       paint: {
+        // disaster displacement is a different phenomenon to conflict —
+        // don't let the two read as the same thing on the map
         'circle-color': [
-          'interpolate',
-          ['linear'],
-          ['get', 'figure'],
-          0,
-          '#84a6a5',
-          1000,
-          '#4a7c7b',
-          10000,
-          '#1f4e4d',
-          50000,
-          '#0a2625',
+          'case',
+          ['==', ['get', 'type'], 'Disaster'],
+          [
+            'interpolate',
+            ['linear'],
+            ['get', 'figure'],
+            0,
+            '#c9a06a',
+            1000,
+            '#a9763c',
+            10000,
+            '#7d5424',
+            50000,
+            '#4d3213',
+          ],
+          [
+            'interpolate',
+            ['linear'],
+            ['get', 'figure'],
+            0,
+            '#84a6a5',
+            1000,
+            '#4a7c7b',
+            10000,
+            '#1f4e4d',
+            50000,
+            '#0a2625',
+          ],
         ],
         'circle-radius': [
           'interpolate',
@@ -155,8 +191,12 @@
           100000,
           35,
         ],
-        'circle-opacity': 0.8,
-        'circle-stroke-width': 0,
+        // an ADM2-or-coarser figure is a territory-wide total dropped on a
+        // centroid, so draw it softer and outlined rather than as a hard point
+        'circle-opacity': ['case', ['get', 'precise'], 0.8, 0.45],
+        'circle-stroke-width': ['case', ['get', 'precise'], 0, 2],
+        'circle-stroke-color': '#faf7ff',
+        'circle-stroke-opacity': ['case', ['get', 'precise'], 0, 0.9],
       },
     })
 
@@ -165,17 +205,57 @@
       const coordinates = e.features[0].geometry.coordinates.slice()
       const props = e.features[0].properties
 
+      let events: any[] = []
+      try {
+        events = JSON.parse(props.events)
+      } catch (error) {
+        console.error('Could not parse events for marker:', error)
+        return
+      }
+
       const locationHeader = props.location
-        ? `<p class="popup-location">${props.location}</p>`
+        ? `<p class="popup-location">${escapeHtml(props.location)}</p>`
         : ''
 
-      const popup = new mapboxgl.Popup()
+      const countHeader =
+        events.length > 1
+          ? `<p class="popup-count">${events.length} reports at this location</p>`
+          : ''
+
+      const entries = events
+        .map((event) => {
+          // IDMC gives one figure per record, not per location, so a record
+          // covering several places must not be read as that many displaced
+          const spread =
+            event.locations_count > 1
+              ? `<span class="popup-note">figure covers ${event.locations_count} locations</span>`
+              : ''
+
+          const approximate = event.precise
+            ? ''
+            : `<span class="popup-note">approximate placement (${escapeHtml(event.accuracy)})</span>`
+
+          return `
+            <li class="popup-event">
+              <p class="popup-event__head">
+                <span class="popup-event__figure">${formatNumber(event.figure)}</span>
+                <span class="popup-event__meta">${escapeHtml(event.displacement_type)} &#x2022; ${formatDateRange(event)}</span>
+              </p>
+              <div class="popup-body">${event.popup_text}</div>
+              ${spread}
+              ${approximate}
+            </li>`
+        })
+        .join('')
+
+      new mapboxgl.Popup({ maxWidth: '20rem' })
         .setLngLat(coordinates)
         .setHTML(
           `
           <div class="popup-content">
             ${locationHeader}
-            <div class="popup-body">${props.popup_text}</div>
+            ${countHeader}
+            <ul class="popup-events">${entries}</ul>
           </div>
         `
         )
@@ -212,6 +292,35 @@
 
   function formatNumber(num: number) {
     return num.toLocaleString()
+  }
+
+  function escapeHtml(value: string) {
+    return String(value ?? '').replace(
+      /[&<>"']/g,
+      (char) =>
+        ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;',
+        })[char] as string
+    )
+  }
+
+  function formatDateRange(event: any) {
+    const format = (value: string) =>
+      new Date(value).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+
+    const start = event.displacement_start_date
+    const end = event.displacement_end_date
+
+    if (!start || !end) return format(event.displacement_date)
+    return start === end ? format(start) : `${format(start)} – ${format(end)}`
   }
 </script>
 
@@ -312,12 +421,16 @@
         <div class="loading-spinner"></div>
         <p>Loading data...</p>
       </div>
+    {:else if errorMessage}
+      <div class="loading">
+        <p>{errorMessage}</p>
+      </div>
     {/if}
     <div bind:this={mapContainer} class="map"></div>
   </main>
 
   <!-- Legend -->
-  {#if !loading}
+  {#if !loading && !errorMessage}
     <div class="legend">
       <h3 class="legend__title">Displacement Scale</h3>
       <div class="legend__items">
@@ -332,6 +445,14 @@
         <div class="legend__item">
           <div class="legend__circle legend__circle--large"></div>
           <span>10,000+ people</span>
+        </div>
+        <div class="legend__item">
+          <div class="legend__circle legend__circle--disaster"></div>
+          <span>Disaster displacement</span>
+        </div>
+        <div class="legend__item">
+          <div class="legend__circle legend__circle--approximate"></div>
+          <span>Approximate placement</span>
         </div>
       </div>
       <p class="legend__source">
@@ -552,6 +673,19 @@
     background: #1f4e4d;
   }
 
+  .legend__circle--disaster::before {
+    width: 1.125rem;
+    height: 1.125rem;
+    background: #a9763c;
+  }
+
+  .legend__circle--approximate::before {
+    width: 1.125rem;
+    height: 1.125rem;
+    background: rgba(74, 124, 123, 0.45);
+    border: 2px solid rgba(250, 247, 255, 0.9);
+  }
+
   .legend__source {
     font-size: clamped(7px, 9px, 380px, 1920px);
     color: $accent1;
@@ -603,6 +737,78 @@
     color: $accent2;
     border-bottom: 1px solid #333;
     padding-bottom: 0.5rem;
+  }
+
+  :global(.popup-count) {
+    margin: -0.5rem 0 0.75rem 0;
+    font-size: clamped(9px, 11px, 380px, 1920px);
+    color: $accent1;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  :global(.popup-events) {
+    list-style: none;
+    margin: 0;
+    padding: 0 0.5rem 0 0;
+    max-height: 17rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: $accent1 transparent;
+  }
+
+  :global(.popup-events::-webkit-scrollbar) {
+    width: 0.375rem;
+  }
+
+  :global(.popup-events::-webkit-scrollbar-track) {
+    background: transparent;
+  }
+
+  :global(.popup-events::-webkit-scrollbar-thumb) {
+    background: $accent1;
+    border-radius: 0.1875rem;
+  }
+
+  :global(.popup-events::-webkit-scrollbar-thumb:hover) {
+    background: $accent2;
+  }
+
+  // kill the stepper arrows WebKit adds at each end
+  :global(.popup-events::-webkit-scrollbar-button) {
+    display: none;
+  }
+
+  :global(.popup-event + .popup-event) {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #333;
+  }
+
+  :global(.popup-event__head) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0 0 0.25rem 0;
+  }
+
+  :global(.popup-event__figure) {
+    font-size: clamped(13px, 15px, 380px, 1920px);
+    color: $accent2;
+  }
+
+  :global(.popup-event__meta) {
+    font-size: clamped(9px, 11px, 380px, 1920px);
+    color: $accent1;
+  }
+
+  :global(.popup-note) {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: clamped(9px, 10px, 380px, 1920px);
+    color: $accent1;
+    font-style: italic;
   }
 
   :global(.popup-body) {
