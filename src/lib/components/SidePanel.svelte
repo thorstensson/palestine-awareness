@@ -23,7 +23,12 @@
   </nav>
 
   <div class="panel__info">
-    <p class="panel__title">Palestine: Displacement — Last 180 Days</p>
+    <!-- one line on the phone strip, three lines in the desktop column -->
+    <p class="panel__title">
+      <span class="panel__line">Palestine:</span>
+      <span class="panel__line">Displacement</span>
+      <span class="panel__line">— Last 180 Days</span>
+    </p>
     {#if summary}
       <div class="panel__stats">
         <div class="stat">
@@ -133,6 +138,12 @@
     color: $secondary;
   }
 
+  .panel__line {
+    @media (min-width: 1024px) {
+      display: block;
+    }
+  }
+
   .panel__stats {
     display: flex;
     flex-wrap: wrap;
@@ -142,10 +153,11 @@
       gap: 2rem;
     }
 
+    // desktop: one figure per row
     @media (min-width: 1024px) {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1.25rem 1rem;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 1.25rem;
     }
   }
 
