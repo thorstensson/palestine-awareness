@@ -20,11 +20,13 @@
 <article class="article">
   <a href="/news" class="article__back">← All news</a>
 
-  <p class="article__meta">{meta}</p>
-  <h1 class="article__title">{article.title}</h1>
-  {#if article.authors.length > 0}
-    <p class="article__authors">By {article.authors.join(', ')}</p>
-  {/if}
+  <header class="article__header">
+    <p class="article__meta">{meta}</p>
+    <h1 class="article__title">{article.title}</h1>
+    {#if article.authors.length > 0}
+      <p class="article__authors">By {article.authors.join(', ')}</p>
+    {/if}
+  </header>
 
   {#if article.image && usableImages[article.id] !== false}
     <img
@@ -76,6 +78,16 @@
     }
   }
 
+  // same space below as the News heading, whether it ends with the
+  // writer's name or (when there is none) the title
+  .article__header {
+    margin-bottom: 4.5rem;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
   .article__meta {
     margin: 0 0 0.5rem 0;
   }
@@ -88,9 +100,9 @@
     color: $secondary;
   }
 
+  // colour comes from the shared rule above ($accent2, as the stats)
   .article__authors {
-    margin: 0 0 1.25rem 0;
-    color: $accent1;
+    margin: 0;
   }
 
   // still downloads while display: none, so it can be checked unseen
@@ -98,7 +110,8 @@
     display: none;
     width: 100%;
     height: auto;
-    margin: 0 0 1.5rem 0;
+    // same vertical space as below the heading
+    margin: 0 0 4.5rem 0;
     border-radius: 0.5rem;
     background: $accent3;
   }
