@@ -190,7 +190,7 @@
 
     @media (min-width: 1024px) {
       margin-top: auto;
-      align-self: flex-end;
+      align-self: flex-start;
     }
   }
 

@@ -137,6 +137,14 @@
     color: rgba($secondary, 0.88);
   }
 
+  // book-style drop cap, sunk three lines; browsers without initial-letter
+  // (Firefox) show a normal first letter
+  .article__body p:first-child::first-letter {
+    initial-letter: 3;
+    margin-right: 0.5rem;
+    color: $secondary;
+  }
+
   .article__source {
     display: inline-block;
     margin-top: 1rem;
