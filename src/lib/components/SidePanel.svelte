@@ -1,0 +1,195 @@
+<script lang="ts">
+  import { page } from '$app/state'
+  import type { DisplacementSummary } from '$lib/server/events'
+
+  let { summary }: { summary: DisplacementSummary | null } = $props()
+
+  const isMap = $derived(page.url.pathname === '/')
+  const isNews = $derived(page.url.pathname.startsWith('/news'))
+
+  const formatNumber = (value: number) => value.toLocaleString('en-GB')
+</script>
+
+<aside class="panel">
+  <nav class="panel__nav">
+    <a href="/" class="panel__link" aria-current={isMap ? 'page' : undefined}
+      >Map</a
+    >
+    <a
+      href="/news"
+      class="panel__link"
+      aria-current={isNews ? 'page' : undefined}>News</a
+    >
+  </nav>
+
+  <div class="panel__info">
+    <p class="panel__title">Palestine: Displacement — Last 180 Days</p>
+    {#if summary}
+      <div class="panel__stats">
+        <div class="stat">
+          <span class="stat__number">{formatNumber(summary.total_displaced)}</span>
+          <span class="stat__label">Displaced</span>
+        </div>
+        <div class="stat">
+          <span class="stat__number">{formatNumber(summary.total_events)}</span>
+          <span class="stat__label">Events</span>
+        </div>
+        <div class="stat">
+          <span class="stat__number">{formatNumber(summary.gaza_displaced)}</span>
+          <span class="stat__label">Gaza</span>
+        </div>
+        <div class="stat">
+          <span class="stat__number"
+            >{formatNumber(summary.west_bank_displaced)}</span
+          >
+          <span class="stat__label">West Bank</span>
+        </div>
+      </div>
+    {/if}
+  </div>
+
+  <a
+    href="https://www.thomasthorstensson.com"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="panel__credit"
+  >
+    <img
+      src="/palestine-2.svg"
+      alt="by Thomas"
+      title="by Thomas"
+      class="panel__flag"
+    />
+  </a>
+</aside>
+
+<style lang="scss">
+  @use '../../styles/global.scss' as *;
+
+  // phones and small tablets: a strip across the top, info left, menu right
+  .panel {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1rem;
+    background: $primary;
+    z-index: 1002;
+
+    // desktop: a full-height column on the right, menu, info, bird at the bottom
+    @media (min-width: 1024px) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2.5rem;
+      width: 18rem;
+      flex-shrink: 0;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      padding: 1.5rem;
+    }
+  }
+
+  .panel__nav {
+    display: flex;
+    gap: 1.25rem;
+
+    @media (min-width: 1024px) {
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+  }
+
+  .panel__link {
+    font-size: clamped(10px, 13px, 380px, 1920px);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: $accent2;
+    transition: color 0.2s ease;
+
+    &:hover,
+    &[aria-current='page'] {
+      color: $secondary;
+    }
+  }
+
+  .panel__info {
+    // on the strip the info comes first, menu and bird to its right
+    order: -1;
+    flex: 1;
+    min-width: 0;
+
+    @media (min-width: 1024px) {
+      order: 0;
+      flex: 0 0 auto;
+    }
+  }
+
+  .panel__title {
+    margin: 0 0 1rem 0;
+    font-size: clamped(10px, 13px, 380px, 1920px);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: $secondary;
+  }
+
+  .panel__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+
+    @media (min-width: 768px) {
+      gap: 2rem;
+    }
+
+    @media (min-width: 1024px) {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem 1rem;
+    }
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .stat__number {
+    font-size: clamped(11px, 14px, 380px, 1920px);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $accent2;
+  }
+
+  .stat__label {
+    margin-top: 0.25rem;
+    font-size: clamped(8px, 10px, 380px, 1920px);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: $accent2;
+  }
+
+  .panel__credit {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
+
+    @media (min-width: 1024px) {
+      margin-top: auto;
+      align-self: flex-end;
+    }
+  }
+
+  .panel__flag {
+    width: 2.25rem;
+    height: auto;
+    display: block;
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      opacity: 0.65;
+    }
+  }
+</style>

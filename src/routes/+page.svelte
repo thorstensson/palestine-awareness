@@ -6,7 +6,6 @@
   let mapContainer: HTMLDivElement
   let map: any
   let markers: any[] = []
-  let summary: any = {}
   let loading = true
   let errorMessage = ''
 
@@ -30,7 +29,6 @@
 
       if (data.success) {
         markers = data.markers
-        summary = data.summary
         loading = false
         initializeMap()
       } else {
@@ -93,7 +91,7 @@
       clusterMaxZoom: 14,
       clusterRadius: 50,
       // a marker can hold several reports, so point_count counts locations,
-      // not events — sum the reports so cluster labels match the header total
+      // not events — sum the reports so cluster labels match the side panel total
       clusterProperties: {
         event_total: ['+', ['get', 'event_count']],
       },
@@ -364,56 +362,6 @@
 </svelte:head>
 
 <div class="app">
-  <!-- Header -->
-  <header class="header">
-    <div class="header__content">
-      <div class="header__left">
-        <h1 class="header__title">Palestine: Displacement — Last 180 Days</h1>
-        {#if !loading && summary}
-          <div class="header__stats">
-            <div class="stat">
-              <span class="stat__number"
-                >{formatNumber(summary.total_displaced)}</span
-              >
-              <span class="stat__label">Displaced</span>
-            </div>
-            <div class="stat">
-              <span class="stat__number">{summary.total_events}</span>
-              <span class="stat__label">Events</span>
-            </div>
-            <div class="stat">
-              <span class="stat__number"
-                >{formatNumber(summary.gaza_displaced)}</span
-              >
-              <span class="stat__label">Gaza</span>
-            </div>
-            <div class="stat">
-              <span class="stat__number"
-                >{formatNumber(summary.west_bank_displaced)}</span
-              >
-              <span class="stat__label">West Bank</span>
-            </div>
-          </div>
-        {/if}
-      </div>
-      {#if !loading}
-        <a
-          href="https://www.thomasthorstensson.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="header__credit"
-        >
-          <img
-            src="/palestine-2.svg"
-            alt="by Thomas"
-            title="by Thomas"
-            class="header__flag"
-          />
-        </a>
-      {/if}
-    </div>
-  </header>
-
   <!-- Map Container -->
   <main class="map-container">
     {#if loading}
@@ -470,78 +418,17 @@
 <style lang="scss">
   @use '../styles/global.scss' as *;
 
-  :global(html) {
-    overscroll-behavior: none;
-    -webkit-overflow-scrolling: touch;
-    height: 100%;
-    overflow: hidden;
-  }
-
-  :global(body) {
-    margin: 0;
-    padding: 0;
-    font-family: $sans-text;
-    font-weight: 400;
-    background: $primary;
-    color: $primary;
-    overscroll-behavior: none;
-    -webkit-overflow-scrolling: touch;
-    height: 100%;
-    overflow: hidden;
-    position: fixed;
-    width: 100%;
-  }
-
+  // fills the layout content area; the scroll lock is .shell--locked in
+  // +layout.svelte, and the menu and figures are in the side panel
   .app {
-    height: 100vh;
+    position: relative;
+    flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     overscroll-behavior: none;
     touch-action: pan-x pan-y;
     -webkit-overflow-scrolling: touch;
-  }
-
-  .header {
-    background: $primary;
-    padding: 1rem 2rem;
-    z-index: 1002;
-    position: relative;
-  }
-
-  .header__content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-  }
-
-  .header__left {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .header__title {
-    margin: 0 0 1rem 0;
-    font-size: 1.5rem;
-    font-weight: 400;
-    color: $secondary;
-  }
-
-  .header__stats {
-    display: flex;
-    gap: 2rem;
-    flex-wrap: wrap;
-  }
-
-  .stat {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .stat__number {
-    font-size: 1.5rem;
-    color: $accent2;
   }
 
   .map-container {
@@ -705,10 +592,6 @@
     }
   }
 
-  :global(.header__stats > *) {
-    min-width: unset !important;
-  }
-
   :global(.mapboxgl-popup-content) {
     background: $primary;
     border-radius: 0.5rem;
@@ -829,59 +712,6 @@
     margin-top: 0.5rem;
     color: $accent2;
     text-decoration: none;
-  }
-
-  .header {
-    padding: 1rem;
-
-    h1 {
-      font-size: clamped(10px, 13px, 380px, 1920px);
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-    }
-
-    &__stats {
-      gap: 1rem;
-
-      @media (min-width: 768px) {
-        gap: 2rem;
-      }
-
-      .stat {
-        min-width: unset;
-        &__number {
-          font-size: clamped(11px, 14px, 380px, 1920px);
-          text-transform: uppercase;
-          letter-spacing: 0.08em;
-        }
-        &__label {
-          font-size: clamped(8px, 10px, 380px, 1920px);
-          text-transform: uppercase;
-          letter-spacing: 0.14em;
-          color: $accent2;
-          margin-top: 0.25rem;
-        }
-      }
-    }
-  }
-
-  .header__credit {
-    margin: 0 0 0 auto;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    line-height: 0;
-  }
-
-  .header__flag {
-    width: 2.25rem;
-    height: auto;
-    display: block;
-    transition: opacity 0.2s ease;
-
-    &:hover {
-      opacity: 0.65;
-    }
   }
 
   :global(.popup-content .source-link:hover) {
