@@ -326,12 +326,12 @@
   <title>Free Palestine &#x2022; Thorstensson</title>
   <meta
     name="description"
-    content="Interactive map showing displacement events in Palestine over the last 180 days"
+    content="A live map of displacement in Palestine over the last 180 days, alongside the latest news from the region."
   />
   <meta property="og:title" content="Free Palestine — Displacement Map" />
   <meta
     property="og:description"
-    content="Interactive map showing displacement events in Palestine over the last 180 days"
+    content="A live map of displacement in Palestine over the last 180 days, alongside the latest news from the region."
   />
   <meta property="og:image" content="/og-image.png" />
   <meta
@@ -349,7 +349,7 @@
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "Palestine Displacement Map",
-      "description": "Interactive map showing displacement events in Palestine from the IDMC API",
+      "description": "A live map of displacement in Palestine over the last 180 days, alongside the latest news from the region.",
       "applicationCategory": "DataVisualization",
       "browserRequirements": "Requires JavaScript",
       "url": "https://palestine-awareness.thomasthorstensson.com"
