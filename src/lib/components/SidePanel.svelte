@@ -3,23 +3,32 @@
   import type { DisplacementSummary } from '$lib/server/events'
 
   let { summary }: { summary: DisplacementSummary | null } = $props()
-
-  const isMap = $derived(page.url.pathname === '/')
-  const isNews = $derived(page.url.pathname.startsWith('/news'))
-
   const formatNumber = (value: number) => value.toLocaleString('en-GB')
 </script>
 
 <aside class="panel">
   <nav class="panel__nav">
-    <a href="/" class="panel__link" aria-current={isMap ? 'page' : undefined}
-      >Map</a
+    <a
+      href="/"
+      class="panel__link"
+      aria-current={page.url.pathname === '/' ? 'page' : undefined}
     >
+      Map
+    </a>
     <a
       href="/news"
       class="panel__link"
-      aria-current={isNews ? 'page' : undefined}>News</a
+      aria-current={page.url.pathname === '/news' ? 'page' : undefined}
     >
+      News
+    </a>
+    <a
+      href="/voices"
+      class="panel__link"
+      aria-current={page.url.pathname === '/voices' ? 'page' : undefined}
+    >
+      Voices
+    </a>
   </nav>
 
   <div class="panel__info">
@@ -32,7 +41,9 @@
     {#if summary}
       <div class="panel__stats">
         <div class="stat">
-          <span class="stat__number">{formatNumber(summary.total_displaced)}</span>
+          <span class="stat__number">
+            {formatNumber(summary.total_displaced)}
+          </span>
           <span class="stat__label">Displaced</span>
         </div>
         <div class="stat">
@@ -40,13 +51,15 @@
           <span class="stat__label">Events</span>
         </div>
         <div class="stat">
-          <span class="stat__number">{formatNumber(summary.gaza_displaced)}</span>
+          <span class="stat__number">
+            {formatNumber(summary.gaza_displaced)}
+          </span>
           <span class="stat__label">Gaza</span>
         </div>
         <div class="stat">
-          <span class="stat__number"
-            >{formatNumber(summary.west_bank_displaced)}</span
-          >
+          <span class="stat__number">
+            {formatNumber(summary.west_bank_displaced)}
+          </span>
           <span class="stat__label">West Bank</span>
         </div>
       </div>
@@ -79,6 +92,7 @@
     padding: 1rem;
     background: $primary;
     z-index: 1002;
+    font-size: clamped(11px, 13px, 380px, 1920px);
 
     // desktop: a full-height column on the right, menu, info, bird at the bottom
     @media (min-width: 1024px) {
@@ -105,7 +119,6 @@
   }
 
   .panel__link {
-    font-size: clamped(10px, 13px, 380px, 1920px);
     text-transform: uppercase;
     letter-spacing: 0.12em;
     color: $accent2;
@@ -131,7 +144,6 @@
 
   .panel__title {
     margin: 0 0 1rem 0;
-    font-size: clamped(10px, 13px, 380px, 1920px);
     font-weight: 400;
     text-transform: uppercase;
     letter-spacing: 0.12em;
@@ -168,7 +180,6 @@
   }
 
   .stat__number {
-    font-size: clamped(11px, 14px, 380px, 1920px);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: $accent2;
@@ -176,10 +187,10 @@
 
   .stat__label {
     margin-top: 0.25rem;
-    font-size: clamped(8px, 10px, 380px, 1920px);
+    font-size: clamped(10px, 12px, 380px, 1920px);
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: $accent2;
+    color: $accent1;
   }
 
   .panel__credit {
@@ -195,7 +206,7 @@
   }
 
   .panel__flag {
-    width: 2.25rem;
+    width: clamped(15px, 30px, 380px, 1920px);
     height: auto;
     display: block;
     transition: opacity 0.2s ease;

@@ -9,7 +9,9 @@
   // id so one article's result doesn't carry over to the next
   let usableImages = $state<Record<number, boolean>>({})
 
-  const meta = $derived([article.source, article.date].filter(Boolean).join(' • '))
+  const meta = $derived(
+    [article.source, article.date].filter(Boolean).join(' • ')
+  )
 </script>
 
 <svelte:head>
@@ -49,8 +51,10 @@
     href={article.url}
     target="_blank"
     rel="noopener noreferrer"
-    class="article__source">Read the original at {article.source}</a
+    class="article__source"
   >
+    Read the original at {article.source}
+  </a>
 </article>
 
 <style lang="scss">
@@ -63,7 +67,7 @@
   .article__back,
   .article__meta,
   .article__authors {
-    font-size: clamped(8px, 10px, 380px, 1920px);
+    font-size: clamped(11px, 13px, 380px, 1920px);
     text-transform: uppercase;
     letter-spacing: 0.14em;
     color: $accent2;
@@ -81,7 +85,7 @@
   // same space below as the News heading, whether it ends with the
   // writer's name or (when there is none) the title
   .article__header {
-    margin-bottom: 4.5rem;
+    margin-bottom: clamped(16px, 64px, 380px, 1920px);
 
     > :last-child {
       margin-bottom: 0;
@@ -98,6 +102,7 @@
     font-weight: 400;
     line-height: 1.25;
     color: $secondary;
+    width: 70%;
   }
 
   // colour comes from the shared rule above ($accent2, as the stats)
@@ -108,10 +113,10 @@
   // still downloads while display: none, so it can be checked unseen
   .article__image {
     display: none;
-    width: 100%;
+    width: auto;
+    max-width: 70%;
     height: auto;
-    // same vertical space as below the heading
-    margin: 0 0 4.5rem 0;
+    margin: 0 0 clamped(16px, 64px, 380px, 1920px) 0;
     border-radius: 0.5rem;
     background: $accent3;
   }

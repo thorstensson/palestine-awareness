@@ -408,8 +408,10 @@
           href="https://helix-tools-api.idmcdb.org/external-api/#/operations-tag-IDU"
           target="_blank"
           rel="noopener noreferrer"
-          class="legend__link">IDMC API</a
-        > — last 180 days
+          class="legend__link"
+        >
+          IDMC API
+        </a> — last 180 days
       </p>
     </div>
   {/if}
@@ -501,7 +503,7 @@
 
   .legend__title {
     margin: 0 0 0.5rem 0;
-    font-size: clamped(10px, 13px, 380px, 1920px);
+    font-size: clamped(11px, 13px, 380px, 1920px);
     color: $secondary;
     font-weight: 400;
     text-transform: uppercase;
@@ -520,7 +522,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: clamped(8px, 10px, 380px, 1920px);
+    font-size: clamped(9px, 12px, 380px, 1920px);
     text-transform: uppercase;
     letter-spacing: 0.1em;
   }
@@ -574,7 +576,7 @@
   }
 
   .legend__source {
-    font-size: clamped(7px, 9px, 380px, 1920px);
+    font-size: clamped(8px, 9px, 380px, 1920px);
     color: $accent1;
     margin: 0.5rem 0 0 0;
     border-top: 1px solid #333;
