@@ -63,7 +63,7 @@
   @use '../../styles/global.scss' as *;
 
   .heading {
-    margin: 0 0 4.5rem 0;
+    margin: 0 0 clamped(16px, 64px, 380px, 1920px) 0;
     padding-bottom: 1rem;
     // full width of the content area
     border-bottom: 1px solid $accent2;

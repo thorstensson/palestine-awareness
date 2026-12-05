@@ -31,9 +31,15 @@ https://palestine-awareness.thomasthorstensson.com/
 - Filtered for relevance: titles must mention Gaza, the West Bank or Palestine, and non-English text, very short stubs and repeats of the same story are dropped
 - Small logo images and broken images are left out rather than stretched
 
+### Voices
+
+- Essays and reports from the West Bank, from the Palestinian Voices section of The Floutist on Substack
+- Each title shown as a spoken line, with author and date, linking to the full piece on Substack
+- A plain single column, no cards or images
+
 ### Side panel
 
-- Map and News menu, the headline displacement figures (total displaced, events, Gaza, West Bank), shown on every page
+- Map, News and Voices menu, the headline displacement figures (total displaced, events, Gaza, West Bank), shown on every page
 - A column on the right on wide screens, a strip across the top on phones and tablets
 
 ## Tech Stack
@@ -43,14 +49,16 @@ https://palestine-awareness.thomasthorstensson.com/
 - Mapbox GL JS
 - IDMC Internal Displacement Updates (IDU) API
 - World News API
+- Substack RSS (The Floutist)
 - Netlify
 
 ## How It Works
 
-Both data sources are fetched on the server, so API keys never reach the browser.
+All data sources are fetched on the server, so API keys never reach the browser.
 
 - **Displacement data** comes from the IDMC IDU feed for the last 180 days, filtered to Palestine and grouped into one marker per real location (`src/lib/server/events.ts`). It is kept in memory for an hour and served through `/api/events` for the map, and through the root layout for the side panel figures.
 - **News** comes from World News API's Search News endpoint: 50 articles per fetch, filtered down to the newest 10 (`src/lib/server/news.ts`). The list is refreshed every 8 hours, which keeps the site well inside the free plan's 50 points a day. An article opened from an older link is fetched on its own.
+- **Voices** come from the RSS feed of The Floutist's Palestinian Voices section (`src/lib/server/voices.ts`), read without an extra dependency. The section posts about once a month, so the list is refreshed once a day. No API key is needed.
 - **Caching** uses Netlify's CDN with the `durable` directive, so all edge nodes share one cached copy instead of each calling the APIs. If an API fails, the last good copy is served.
 
 ## Project Structure
@@ -62,6 +70,7 @@ src/
     images.ts                    hides failed and too-small news images
     server/events.ts             IDMC fetch, markers and summary
     server/news.ts               World News fetch, filters and caching
+    server/voices.ts             Substack feed fetch and parsing
   routes/
     +layout.svelte               page shell with the side panel
     +layout.server.ts            loads the side panel figures
@@ -69,6 +78,7 @@ src/
     api/events/+server.ts        displacement data for the map
     news/+page.svelte            article grid
     news/[id]/+page.svelte       full article
+    voices/+page.svelte          Palestinian voices
   styles/                        SCSS variables, fonts and fluid type
 ```
 
@@ -102,3 +112,4 @@ For deployment, add the same two variables to the site's environment variables o
 
 - Displacement event data is fetched live from the [IDMC IDU API](https://helix-tools-api.idmcdb.org/external-api/#/operations-tag-IDU).
 - News articles are provided by [World News API](https://worldnewsapi.com/). Articles remain the work of their original publishers, linked from every article page.
+- Voices are from [The Floutist — Palestinian Voices](https://thefloutist.substack.com/s/palestinian-voices) on Substack. Each piece remains the work of its author and is read in full on Substack.

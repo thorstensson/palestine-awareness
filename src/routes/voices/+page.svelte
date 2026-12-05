@@ -71,7 +71,7 @@
 
   // same heading as News
   .heading {
-    margin: 0 0 4.5rem 0;
+    margin: 0 0 clamped(16px, 64px, 380px, 1920px) 0;
     padding-bottom: 1rem;
     border-bottom: 1px solid $accent2;
     font-size: clamped(48px, 96px, 380px, 1920px);

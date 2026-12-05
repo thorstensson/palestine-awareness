@@ -102,7 +102,11 @@
     font-weight: 400;
     line-height: 1.25;
     color: $secondary;
-    width: 70%;
+    width: 100%;
+
+    @include this-and-above('lg') {
+      width: 70%;
+    }
   }
 
   // colour comes from the shared rule above ($accent2, as the stats)
@@ -114,7 +118,11 @@
   .article__image {
     display: none;
     width: auto;
-    max-width: 70%;
+    max-width: 100%;
+
+    @include this-and-above('lg') {
+      max-width: 70%;
+    }
     height: auto;
     margin: 0 0 clamped(16px, 64px, 380px, 1920px) 0;
     border-radius: 0.5rem;
