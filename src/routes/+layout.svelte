@@ -1,11 +1,30 @@
 <script lang="ts">
   import { page } from '$app/state'
+  import { onNavigate } from '$app/navigation'
   import SidePanel from '$lib/components/SidePanel.svelte'
 
   let { children, data } = $props()
 
   // the map fills the screen and must never scroll; other pages scroll as usual
   const locked = $derived(page.route.id === '/')
+
+  // a plain cross-fade between pages; browsers without view transitions,
+  // and visitors who ask for reduced motion, navigate instantly as before
+  onNavigate((navigation) => {
+    if (
+      !document.startViewTransition ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return
+    }
+
+    return new Promise((resolve) => {
+      document.startViewTransition(async () => {
+        resolve()
+        await navigation.complete
+      })
+    })
+  })
 </script>
 
 <svelte:head>
@@ -30,6 +49,10 @@
     // reserve the scrollbar's space on every page, so the layout doesn't
     // shift between the news pages (which scroll) and the map (which doesn't)
     scrollbar-gutter: stable;
+  }
+
+  :global(::view-transition-group(root)) {
+    animation-duration: 250ms;
   }
 
   :global(body) {
@@ -59,7 +82,11 @@
     top: 0;
     left: 0;
     width: 100%;
-    height: 100vh;
+    height: 100vh; // fallback for browsers without dvh
+    // vh is the large viewport (bars retracted), so on iOS the bottom of the
+    // map, and the legend pinned to it, sat behind the browser's bottom bar
+    height: 100dvh;
+    min-height: 0; // drop .shell's 100vh minimum so the dvh height applies
     overflow: hidden;
   }
 

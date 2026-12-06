@@ -84,11 +84,16 @@
 <style lang="scss">
   @use '../../styles/global.scss' as *;
 
-  // phones and small tablets: a strip across the top, info left, menu right
+  // phones and small tablets: a strip across the top, the title on its own
+  // full-width row so it stays on one line, figures, menu and bird below it
   .panel {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas:
+      'title title title'
+      'stats nav credit';
     align-items: center;
-    gap: 1.25rem;
+    column-gap: 1.25rem;
     padding: 1rem;
     background: $primary;
     z-index: 1002;
@@ -96,6 +101,7 @@
 
     // desktop: a full-height column on the right, menu, info, bird at the bottom
     @media (min-width: 1024px) {
+      display: flex;
       flex-direction: column;
       align-items: stretch;
       gap: 2.5rem;
@@ -109,6 +115,7 @@
   }
 
   .panel__nav {
+    grid-area: nav;
     display: flex;
     gap: 1.25rem;
 
@@ -131,18 +138,17 @@
   }
 
   .panel__info {
-    // on the strip the info comes first, menu and bird to its right
-    order: -1;
-    flex: 1;
-    min-width: 0;
+    // on the strip the title and figures go straight into the panel's grid
+    display: contents;
 
     @media (min-width: 1024px) {
-      order: 0;
+      display: block;
       flex: 0 0 auto;
     }
   }
 
   .panel__title {
+    grid-area: title;
     margin: 0 0 1rem 0;
     font-weight: 400;
     text-transform: uppercase;
@@ -157,6 +163,8 @@
   }
 
   .panel__stats {
+    grid-area: stats;
+    min-width: 0;
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
@@ -194,6 +202,7 @@
   }
 
   .panel__credit {
+    grid-area: credit;
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
