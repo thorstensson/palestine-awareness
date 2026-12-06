@@ -10,8 +10,11 @@ const RETRIEVE_URL = 'https://api.worldnewsapi.com/retrieve-news'
 const QUERY =
   'Gaza OR "West Bank" OR Palestine OR Palestinian -"Palestine Action"'
 
-/** Fetch more than we show — the filters below typically drop about half. */
-const FETCH_COUNT = 50
+/**
+ * Fetch far more than we show: when one story dominates the news, the filters
+ * below can drop two thirds (100 → 34 on 6 Dec 2026).
+ */
+const FETCH_COUNT = 100
 const SHOW_COUNT = 10
 
 /** Below this many characters an article is a stub, not a full article. */
@@ -40,8 +43,8 @@ const ENGLISH_WORDS = new Set([
 const MIN_ENGLISH_RATIO = 0.15
 
 /**
- * Words in nearly every title this query returns, so they say nothing about
- * which story an article is — ignored when spotting repeats.
+ * Words in nearly every title this query returns, and filler words, so they
+ * say nothing about which story an article is — ignored when spotting repeats.
  */
 const TOPIC_WORDS = new Set([
   'gaza',
@@ -53,6 +56,29 @@ const TOPIC_WORDS = new Set([
   'palestinians',
   'west',
   'bank',
+  'war',
+  'the',
+  'and',
+  'for',
+  'are',
+  'was',
+  'has',
+  'had',
+  'not',
+  'but',
+  'how',
+  'why',
+  'who',
+  'its',
+  'his',
+  'her',
+  'new',
+  'out',
+  'can',
+  'may',
+  'all',
+  'now',
+  'set',
   'says',
   'said',
   'with',
@@ -73,15 +99,15 @@ const TOPIC_WORDS = new Set([
 ])
 
 /** Two titles are the same story when they share this many other words… */
-const REPEAT_MIN_SHARED = 3
+const REPEAT_MIN_SHARED = 2
 /** …and those make up at least this share of the shorter title. */
-const REPEAT_MIN_RATIO = 0.5
+const REPEAT_MIN_RATIO = 0.4
 
 const EXCERPT_LENGTH = 200
 
 /**
- * Free plan: 50 points a day. A search of 50 costs 1.5 points, so refreshing
- * every 8 hours spends about 4.5 a day.
+ * Free plan: 50 points a day. A search of 100 costs 2 points (1 plus 0.01 per
+ * result), so refreshing every 8 hours spends about 6 a day.
  */
 export const NEWS_TTL_SECONDS = 8 * 60 * 60
 
@@ -154,9 +180,29 @@ function isEnglish(text: string): boolean {
   return common / words.length >= MIN_ENGLISH_RATIO
 }
 
+/**
+ * Crude word root, so "kills" and "killed" count as the same word. Only
+ * strips when at least three letters remain ("wing" stays "wing").
+ */
+function stem(word: string): string {
+  for (const ending of ['ing', 'ed', 's']) {
+    if (
+      word.endsWith(ending) &&
+      !word.endsWith('ss') &&
+      word.length - ending.length >= 3
+    ) {
+      return word.slice(0, -ending.length)
+    }
+  }
+  return word
+}
+
 const storyWords = (title: string) =>
   new Set(
-    wordsOf(title).filter((word) => word.length > 3 && !TOPIC_WORDS.has(word))
+    wordsOf(title)
+      .filter((word) => word.length > 2 && !TOPIC_WORDS.has(word))
+      .map(stem)
+      .filter((word) => !TOPIC_WORDS.has(word))
   )
 
 function isRepeat(a: Set<string>, b: Set<string>): boolean {
