@@ -1,6 +1,16 @@
 import { error } from '@sveltejs/kit'
+import type { Config } from '@sveltejs/adapter-vercel'
 import type { PageServerLoad } from './$types'
-import { getArticle, NEWS_CACHE_HEADERS } from '$lib/server/news'
+import {
+  getArticle,
+  NEWS_CACHE_HEADERS,
+  NEWS_TTL_SECONDS,
+} from '$lib/server/news'
+
+/** One shared copy per article for the whole deployment, as on /news. */
+export const config: Config = {
+  isr: { expiration: NEWS_TTL_SECONDS },
+}
 
 export const load: PageServerLoad = async ({ params, setHeaders }) => {
   // only numeric ids reach the API

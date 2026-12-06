@@ -11,7 +11,7 @@ A SvelteKit application for visualizing displacement events in Palestine, alongs
 
 ## View & Consider
 
-https://palestine-awareness.thomasthorstensson.com/
+https://palestinedispatch.org/
 
 ## Features
 
@@ -50,7 +50,7 @@ https://palestine-awareness.thomasthorstensson.com/
 - IDMC Internal Displacement Updates (IDU) API
 - World News API
 - Substack RSS (The Floutist)
-- Netlify
+- Vercel
 
 ## How It Works
 
@@ -59,7 +59,7 @@ All data sources are fetched on the server, so API keys never reach the browser.
 - **Displacement data** comes from the IDMC IDU feed for the last 180 days, filtered to Palestine and grouped into one marker per real location (`src/lib/server/events.ts`). It is kept in memory for an hour and served through `/api/events` for the map, and through the root layout for the side panel figures.
 - **News** comes from World News API's Search News endpoint: 50 articles per fetch, filtered down to the newest 10 (`src/lib/server/news.ts`). The list is refreshed every 8 hours, which keeps the site well inside the free plan's 50 points a day. An article opened from an older link is fetched on its own.
 - **Voices** come from the RSS feed of The Floutist's Palestinian Voices section (`src/lib/server/voices.ts`), read without an extra dependency. The section posts about once a month, so the list is refreshed once a day. No API key is needed.
-- **Caching** uses Netlify's CDN with the `durable` directive, so all edge nodes share one cached copy instead of each calling the APIs. If an API fails, the last good copy is served.
+- **Caching** uses Vercel's CDN, driven by `s-maxage` and `stale-while-revalidate` in the `cache-control` header, so repeat requests are answered from the cache instead of calling the APIs. If an API fails, the server serves the last good copy it holds.
 
 ## Project Structure
 
@@ -106,7 +106,7 @@ npm run check
 
 Each restart of the dev server fetches the news again, which costs about 1.5 of the free plan's 50 daily points.
 
-For deployment, add the same two variables to the site's environment variables on Netlify.
+For deployment, add the same two variables to the project's environment variables on Vercel.
 
 ## Data Sources
 

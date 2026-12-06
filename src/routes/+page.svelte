@@ -336,13 +336,13 @@
   <meta property="og:image" content="/og-image.png" />
   <meta
     property="og:url"
-    content="https://palestine-awareness.thomasthorstensson.com"
+    content="https://palestinedispatch.org"
   />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <link
     rel="canonical"
-    href="https://palestine-awareness.thomasthorstensson.com"
+    href="https://palestinedispatch.org"
   />
   <script type="application/ld+json">
     {
@@ -352,7 +352,7 @@
       "description": "A live map of displacement in Palestine over the last 180 days, alongside the latest news from the region.",
       "applicationCategory": "DataVisualization",
       "browserRequirements": "Requires JavaScript",
-      "url": "https://palestine-awareness.thomasthorstensson.com"
+      "url": "https://palestinedispatch.org"
     }
   </script>
   <meta
