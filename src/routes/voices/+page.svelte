@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-  <title>Palestinian Voices &#x2022; Thorstensson</title>
+  <title>Palestinian Voices &#x2022; Palestine Dispatch</title>
   <meta
     name="description"
     content="Voices from Palestine: essays and reports from the West Bank"

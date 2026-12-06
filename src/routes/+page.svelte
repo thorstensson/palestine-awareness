@@ -323,15 +323,15 @@
 </script>
 
 <svelte:head>
-  <title>Free Palestine &#x2022; Thorstensson</title>
+  <title>Palestine Dispatch &#x2022; Gaza and the West Bank</title>
   <meta
     name="description"
-    content="A live map of displacement in Palestine over the last 180 days, alongside the latest news from the region."
+    content="A dispatch from Palestine: six months of displacement mapped, the latest reporting from Gaza and the West Bank, and Palestinian voices in their own words."
   />
-  <meta property="og:title" content="Free Palestine — Displacement Map" />
+  <meta property="og:title" content="Palestine Dispatch • Gaza and the West Bank" />
   <meta
     property="og:description"
-    content="A live map of displacement in Palestine over the last 180 days, alongside the latest news from the region."
+    content="A dispatch from Palestine: six months of displacement mapped, the latest reporting from Gaza and the West Bank, and Palestinian voices in their own words."
   />
   <meta property="og:image" content="/og-image.png" />
   <meta
@@ -348,8 +348,8 @@
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "Palestine Displacement Map",
-      "description": "A live map of displacement in Palestine over the last 180 days, alongside the latest news from the region.",
+      "name": "Palestine Dispatch",
+      "description": "A dispatch from Palestine: six months of displacement mapped, the latest reporting from Gaza and the West Bank, and Palestinian voices in their own words.",
       "applicationCategory": "DataVisualization",
       "browserRequirements": "Requires JavaScript",
       "url": "https://palestinedispatch.org"

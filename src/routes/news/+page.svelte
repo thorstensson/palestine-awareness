@@ -13,7 +13,7 @@
 </script>
 
 <svelte:head>
-  <title>Palestine News &#x2022; Thorstensson</title>
+  <title>Palestine News &#x2022; Palestine Dispatch</title>
   <meta
     name="description"
     content="The latest news on Gaza, the West Bank and Palestine"
