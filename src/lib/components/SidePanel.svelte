@@ -78,6 +78,7 @@
       title="by Thomas"
       class="panel__flag"
     />
+    <span class="panel__byline" aria-hidden="true">By Thomas</span>
   </a>
 </aside>
 
@@ -117,7 +118,7 @@
   .panel__nav {
     grid-area: nav;
     display: flex;
-    gap: 1.25rem;
+    gap: 0.75rem;
 
     @media (min-width: 1024px) {
       flex-direction: column;
@@ -206,12 +207,32 @@
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     line-height: 0;
 
     @media (min-width: 1024px) {
       margin-top: auto;
       align-self: flex-start;
+      align-items: flex-end;
     }
+  }
+
+  // desktop column only; the phone strip keeps just the icon
+  .panel__byline {
+    display: none;
+    line-height: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: $accent1;
+    transition: color 0.2s ease;
+    font-size: 0.625rem;
+    @media (min-width: 1024px) {
+      display: inline;
+    }
+  }
+
+  .panel__credit:hover .panel__byline {
+    color: $secondary;
   }
 
   .panel__flag {

@@ -63,11 +63,11 @@
   @use '../../styles/global.scss' as *;
 
   .heading {
-    margin: 0 0 clamped(16px, 64px, 380px, 1920px) 0;
+    margin: 0 0 clamped(32px, 64px, 380px, 1920px) 0;
     padding-bottom: 1rem;
     // full width of the content area
-    border-bottom: 1px solid $accent2;
-    font-size: clamped(48px, 96px, 380px, 1920px);
+    border-bottom: 1px double $accent1;
+    font-size: clamped(36px, 64px, 380px, 1920px);
     font-weight: 400;
     line-height: 1.1;
     color: $secondary;
