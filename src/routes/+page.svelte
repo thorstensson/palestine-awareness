@@ -323,7 +323,7 @@
 </script>
 
 <svelte:head>
-  <title>Palestine Dispatch &#x2022; Gaza and the West Bank</title>
+  <title>Stand with Palestine &#x2022; Gaza &amp; West Bank</title>
   <meta
     name="description"
     content="A dispatch from Palestine: six months of displacement mapped, the latest reporting from Gaza and the West Bank, and Palestinian voices in their own words."
@@ -380,7 +380,7 @@
   <!-- Legend -->
   {#if !loading && !errorMessage}
     <div class="legend">
-      <h3 class="legend__title">Displacement Scale</h3>
+      <h3 class="legend__title">Lives Uprooted</h3>
       <div class="legend__items">
         <div class="legend__item">
           <div class="legend__circle legend__circle--small"></div>

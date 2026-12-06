@@ -32,11 +32,11 @@
   </nav>
 
   <div class="panel__info">
-    <!-- one line on the phone strip, three lines in the desktop column -->
+    <!-- two lines on the phone strip, three lines in the desktop column -->
     <p class="panel__title">
       <span class="panel__line">Palestine:</span>
-      <span class="panel__line">Displacement</span>
-      <span class="panel__line">— Last 180 Days</span>
+      <span class="panel__line">No Way Home</span>
+      <span class="panel__line panel__line--days">(180 Days)</span>
     </p>
     {#if summary}
       <div class="panel__stats">
@@ -83,10 +83,10 @@
   // full-width row so it stays on one line, figures, menu and bird below it
   .panel {
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto;
     grid-template-areas:
-      'title title title'
-      'stats nav credit';
+      'title title'
+      'stats nav';
     align-items: center;
     column-gap: 1.25rem;
     padding: 1rem;
@@ -131,6 +131,14 @@
     &[aria-current='page'] {
       color: $secondary;
     }
+
+    // phone strip: take back the letter-spacing after the last letter, so the
+    // menu's right margin matches the title's left margin
+    &:last-child {
+      @media (max-width: 1023px) {
+        margin-right: -0.12em;
+      }
+    }
   }
 
   .panel__info {
@@ -154,6 +162,11 @@
 
   .panel__line {
     @media (min-width: 1024px) {
+      display: block;
+    }
+
+    // the day count starts its own line on the phone strip too
+    &--days {
       display: block;
     }
   }
@@ -199,7 +212,6 @@
 
   // desktop column only; hidden on the phone strip
   .panel__credit {
-    grid-area: credit;
     flex-shrink: 0;
     display: none;
     align-items: center;
