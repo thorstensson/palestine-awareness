@@ -72,13 +72,7 @@
     rel="noopener noreferrer"
     class="panel__credit"
   >
-    <img
-      src="/palestine-2.svg"
-      alt="by Thomas"
-      title="by Thomas"
-      class="panel__flag"
-    />
-    <span class="panel__byline" aria-hidden="true">By Thomas</span>
+    <span class="panel__byline">By Thomas</span>
   </a>
 </aside>
 
@@ -119,6 +113,7 @@
     grid-area: nav;
     display: flex;
     gap: 0.75rem;
+    margin-bottom: 2rem;
 
     @media (min-width: 1024px) {
       flex-direction: column;
@@ -199,50 +194,36 @@
     font-size: clamped(10px, 12px, 380px, 1920px);
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: $accent1;
+    color: $accent2;
   }
 
+  // desktop column only; hidden on the phone strip
   .panel__credit {
     grid-area: credit;
     flex-shrink: 0;
-    display: inline-flex;
+    display: none;
     align-items: center;
     gap: 0.5rem;
     line-height: 0;
 
     @media (min-width: 1024px) {
+      display: inline-flex;
       margin-top: auto;
       align-self: flex-start;
       align-items: flex-end;
     }
   }
 
-  // desktop column only; the phone strip keeps just the icon
   .panel__byline {
-    display: none;
     line-height: normal;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: $accent1;
+    color: $accent2;
     transition: color 0.2s ease;
     font-size: 0.625rem;
-    @media (min-width: 1024px) {
-      display: inline;
-    }
   }
 
   .panel__credit:hover .panel__byline {
     color: $secondary;
-  }
-
-  .panel__flag {
-    width: clamped(15px, 30px, 380px, 1920px);
-    height: auto;
-    display: block;
-    transition: opacity 0.2s ease;
-
-    &:hover {
-      opacity: 0.65;
-    }
   }
 </style>
