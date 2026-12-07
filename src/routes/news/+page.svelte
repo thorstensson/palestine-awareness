@@ -22,9 +22,7 @@
 
 <h1 class="heading">News</h1>
 
-{#if data.error}
-  <p class="status">{data.error}</p>
-{:else if data.articles.length === 0}
+{#if data.articles.length === 0}
   <p class="status">No articles right now.</p>
 {:else}
   <ul class="articles">

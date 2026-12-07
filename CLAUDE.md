@@ -27,10 +27,9 @@ Data flow per section:
 - **News:** `news/+page.server.ts` and `news/[id]/+page.server.ts` use Vercel ISR (`export const config = { isr: { expiration: NEWS_TTL_SECONDS } }`, 8 h). On failure the list load throws a 503, so ISR keeps the last good copy instead of storing an error page. An article not in the latest list is fetched by id and kept in an in-memory map of up to 100.
 - **Voices:** `voices/+page.server.ts` caches for 24 h through `cache-control`. On failure it sets `no-store` and returns an `error` string.
 
-News filtering in `news.ts` (title-only query, minimum text length, an English common-word ratio, repeat-story detection by shared title words) fetches 50 articles to show 10.
+News filtering in `news.ts` (title-only query, minimum text length, an English common-word ratio, repeat-story detection by shared title words) fetches 100 articles to show 10.
 
 ## Constraints
 
-- World News API free plan: 50 points a day. A search costs about 1.5 points. Every dev server restart fetches the news again, so avoid unnecessary restarts, and keep `NEWS_TTL_SECONDS` changes in mind against the daily budget.
+- World News API free plan: 50 points a day. A search of 100 costs about 2 points. Every dev server restart fetches the news again, so avoid unnecessary restarts, and keep `NEWS_TTL_SECONDS` changes in mind against the daily budget.
 - Fonts load from `assets.thomasthorstensson.photography`, which is controlled by a CORS allow-list outside this repo.
-- Netlify leftovers from before the Vercel move: `netlify.toml`, and `netlify-cdn-cache-control` headers in `news.ts`, `voices.ts` and `api/events/+server.ts`. Vercel ignores them.

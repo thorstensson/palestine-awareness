@@ -98,10 +98,8 @@ const TOPIC_WORDS = new Set([
   'could',
 ])
 
-/** Two titles are the same story when they share this many other words… */
+/** Two titles are the same story when they share this many other words. */
 const REPEAT_MIN_SHARED = 2
-/** …and those make up at least this share of the shorter title. */
-const REPEAT_MIN_RATIO = 0.4
 
 const EXCERPT_LENGTH = 200
 
@@ -113,9 +111,6 @@ export const NEWS_TTL_SECONDS = 8 * 60 * 60
 
 export const NEWS_CACHE_HEADERS = {
   'cache-control': `public, max-age=300, s-maxage=${NEWS_TTL_SECONDS}, stale-while-revalidate=86400`,
-  // Netlify's CDN only: `durable` shares one cached copy across every edge
-  // node, so the API is called about once per refresh instead of once per node
-  'netlify-cdn-cache-control': `public, durable, s-maxage=${NEWS_TTL_SECONDS}, stale-while-revalidate=86400`,
 }
 
 /** An article as World News API returns it; any field may be missing. */
@@ -209,10 +204,7 @@ function isRepeat(a: Set<string>, b: Set<string>): boolean {
   if (a.size === 0 || b.size === 0) return false
   let shared = 0
   for (const word of a) if (b.has(word)) shared++
-  return (
-    shared >= REPEAT_MIN_SHARED &&
-    shared / Math.min(a.size, b.size) >= REPEAT_MIN_RATIO
-  )
+  return shared >= REPEAT_MIN_SHARED
 }
 
 function toParagraphs(text: string): string[] {

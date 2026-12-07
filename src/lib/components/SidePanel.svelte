@@ -36,7 +36,7 @@
     <p class="panel__title">
       <span class="panel__line">Palestine:</span>
       <span class="panel__line">No Way Home</span>
-      <span class="panel__line panel__line--days">(180 Days)</span>
+      <span class="panel__line panel__line--days">(Data: Last 180 Days)</span>
     </p>
     {#if summary}
       <div class="panel__stats">
@@ -60,10 +60,37 @@
           <span class="stat__number">
             {formatNumber(summary.west_bank_displaced)}
           </span>
-          <span class="stat__label">West Bank</span>
+          <span class="stat__label">W. Bank</span>
         </div>
       </div>
     {/if}
+  </div>
+
+  <div class="panel__aid">
+    <a
+      href="https://www.map.org.uk/"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="panel__link"
+    >
+      Medical Aid For Palestinians
+    </a>
+    <a
+      href="https://www.palestinercs.org/en"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="panel__link"
+    >
+      Palestine Red Crescent Society
+    </a>
+    <a
+      href="https://www.pcrf.net/"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="panel__link"
+    >
+      Palestine Childrens Relief Fund
+    </a>
   </div>
 
   <a
@@ -182,6 +209,10 @@
       gap: 2rem;
     }
 
+    & > :nth-child(2) {
+      display: none;
+    }
+
     // desktop: one figure per row
     @media (min-width: 1024px) {
       flex-direction: column;
@@ -208,6 +239,19 @@
     text-transform: uppercase;
     letter-spacing: 0.14em;
     color: $accent2;
+  }
+
+  // desktop column only; with the panel's 2.5rem gap, the same space as
+  // below the menu
+  .panel__aid {
+    display: none;
+
+    @media (min-width: 1024px) {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      margin-top: 2rem;
+    }
   }
 
   // desktop column only; hidden on the phone strip

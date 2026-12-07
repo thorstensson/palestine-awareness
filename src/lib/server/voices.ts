@@ -10,8 +10,6 @@ export const VOICES_TTL_SECONDS = 24 * 60 * 60
 
 export const VOICES_CACHE_HEADERS = {
   'cache-control': `public, max-age=300, s-maxage=${VOICES_TTL_SECONDS}, stale-while-revalidate=86400`,
-  // Netlify's CDN only: one shared cached copy across every edge node
-  'netlify-cdn-cache-control': `public, durable, s-maxage=${VOICES_TTL_SECONDS}, stale-while-revalidate=86400`,
 }
 
 export interface Voice {

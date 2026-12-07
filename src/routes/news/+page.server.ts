@@ -30,7 +30,6 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
         date,
         source,
       })),
-      error: null,
     }
   } catch (err) {
     console.error('Error loading news:', err)
