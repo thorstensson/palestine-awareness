@@ -1,7 +1,27 @@
 <script lang="ts">
+  import { onMount } from 'svelte'
   import { checkImage } from '$lib/images'
+  import type { NewsArticle } from '$lib/server/news'
 
-  let { data } = $props()
+  type Card = Pick<
+    NewsArticle,
+    'id' | 'title' | 'excerpt' | 'image' | 'date' | 'source'
+  >
+
+  // the page shows at once; the list loads inside it
+  let articles = $state<Card[] | null>(null)
+  let failed = $state(false)
+
+  onMount(async () => {
+    try {
+      const response = await fetch('/api/news')
+      if (!response.ok) throw new Error(`status ${response.status}`)
+      articles = await response.json()
+    } catch (error) {
+      console.error('Failed to load news:', error)
+      failed = true
+    }
+  })
 
   // publisher images are hotlinked: some fail, some are small logos. Each
   // stays invisible until checked, then shows (true) or is dropped (false)
@@ -9,7 +29,7 @@
 
   /** First two and last two span half the row: 2 / 3 / 3 / 2 with ten. */
   const isWide = (index: number) =>
-    index < 2 || index >= data.articles.length - 2
+    index < 2 || index >= (articles?.length ?? 0) - 2
 </script>
 
 <svelte:head>
@@ -22,11 +42,15 @@
 
 <h1 class="heading">News</h1>
 
-{#if data.articles.length === 0}
+{#if failed}
+  <p class="status">News is unavailable right now. Please try again later.</p>
+{:else if articles === null}
+  <p class="status">Loading…</p>
+{:else if articles.length === 0}
   <p class="status">No articles right now.</p>
 {:else}
   <ul class="articles">
-    {#each data.articles as article, index (article.id)}
+    {#each articles as article, index (article.id)}
       {@const hasImage = article.image && usableImages[article.id] !== false}
       <li class="item" class:item--wide={isWide(index)}>
         <a href="/news/{article.id}" class="card">

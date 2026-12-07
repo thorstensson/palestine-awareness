@@ -153,10 +153,20 @@ async function callApi(
   if (!key) throw new Error('WORLD_NEWS_KEY is not set')
 
   // header rather than ?api-key= so the key never lands in a logged URL
-  const response = await fetch(`${url}?${new URLSearchParams(params)}`, {
-    headers: { 'x-api-key': key },
-    signal: AbortSignal.timeout(8000),
-  })
+  const request = () =>
+    fetch(`${url}?${new URLSearchParams(params)}`, {
+      headers: { 'x-api-key': key },
+      signal: AbortSignal.timeout(8000),
+    })
+
+  let response = await request()
+
+  // 429: the free plan allows one request at a time and one per second, so
+  // wait two seconds and try once more
+  if (response.status === 429) {
+    await new Promise((resolve) => setTimeout(resolve, 2000))
+    response = await request()
+  }
 
   if (!response.ok) throw new ApiError(response.status)
   return response.json()
