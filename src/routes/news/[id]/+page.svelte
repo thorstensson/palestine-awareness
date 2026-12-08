@@ -98,11 +98,12 @@
 
   .article__title {
     margin: 0 0 0.75rem 0;
-    font-size: clamped(20px, 28px, 380px, 1920px);
+    font-size: clamped(24px, 32px, 380px, 1920px);
     font-weight: 400;
     line-height: 1.25;
     color: $secondary;
     width: 100%;
+    margin: clamped(16px, 32px, 380px, 1920px) 0 0 0;
 
     @include this-and-above('lg') {
       width: 70%;
