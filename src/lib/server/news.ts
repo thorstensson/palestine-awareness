@@ -260,6 +260,23 @@ const hostOf = (url: string) => {
   }
 }
 
+/**
+ * Some publishers give a relative image path ("/sites/…/photo.png"), which
+ * the browser would request from this site: resolve it against the article.
+ */
+function imageOf(image: string | null | undefined, articleUrl: string) {
+  const value = image?.trim()
+  if (!value) return null
+  try {
+    const resolved = new URL(value, articleUrl)
+    return resolved.protocol === 'https:' || resolved.protocol === 'http:'
+      ? resolved.href
+      : null
+  } catch {
+    return null
+  }
+}
+
 /** publish_date is "YYYY-MM-DD hh:mm:ss" with no stated timezone: show the day only. */
 function formatDate(value: string | null | undefined): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? '')
@@ -287,7 +304,7 @@ function normalize(raw: ApiArticle): NewsArticle | null {
     excerpt: toExcerpt(title, raw.summary?.trim() ?? '', paragraphs),
     paragraphs,
     url,
-    image: raw.image?.trim() || null,
+    image: imageOf(raw.image, url),
     date: formatDate(raw.publish_date),
     authors: (raw.authors ?? []).filter(Boolean),
     source: hostOf(url),

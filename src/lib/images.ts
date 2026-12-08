@@ -4,7 +4,7 @@ import type { Action } from 'svelte/action'
  * Publisher images narrower than this are usually logos or thumbnails that
  * fall apart when stretched across a card. A starting point, to be tuned.
  */
-export const MIN_IMAGE_WIDTH = 600
+export const MIN_IMAGE_WIDTH = 480
 
 /**
  * Reports whether a hotlinked image is usable: loaded, and wide enough.
