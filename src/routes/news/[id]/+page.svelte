@@ -103,7 +103,8 @@
     line-height: 1.25;
     color: $secondary;
     width: 100%;
-    margin: clamped(16px, 32px, 380px, 1920px) 0 0 0;
+    margin: clamped(16px, 20px, 380px, 1920px) 0
+      clamped(16px, 20px, 380px, 1920px) 0;
 
     @include this-and-above('lg') {
       width: 70%;
