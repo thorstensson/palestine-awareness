@@ -8,6 +8,7 @@
   let markers: any[] = []
   let loading = true
   let errorMessage = ''
+  let legendCompact = false
 
   // Mapbox token!
   import { PUBLIC_MAPBOX_TOKEN } from '$env/static/public'
@@ -376,9 +377,21 @@
 
   <!-- Legend -->
   {#if !loading && !errorMessage}
-    <div class="legend">
-      <h3 class="legend__title">Human Scale:</h3>
-      <div class="legend__items">
+    <div class="legend" class:legend--compact={legendCompact}>
+      <div class="legend__header">
+        <h3 class="legend__title">Human Scale:</h3>
+        <button
+          type="button"
+          class="legend__toggle"
+          aria-expanded={!legendCompact}
+          aria-controls="legend-body"
+          aria-label={legendCompact ? 'Show legend' : 'Hide legend'}
+          onclick={() => (legendCompact = !legendCompact)}
+        >
+          {legendCompact ? '+' : '×'}
+        </button>
+      </div>
+      <div class="legend__items" id="legend-body">
         <div class="legend__item">
           <div class="legend__circle legend__circle--small"></div>
           <span>1 - 1,000 people</span>
@@ -496,6 +509,38 @@
     backdrop-filter: blur(10px);
     z-index: 1002;
     min-width: auto;
+  }
+
+  .legend__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .legend__toggle {
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: -0.25rem -0.25rem 0 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: $secondary;
+    font-size: 1.125rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .legend--compact {
+    .legend__title {
+      margin-bottom: 0;
+    }
+
+    .legend__items,
+    .legend__source {
+      display: none;
+    }
   }
 
   .legend__title {
