@@ -147,7 +147,7 @@
 
   .article__body p {
     margin: 0 0 1rem 0;
-    font-size: clamped(14px, 16px, 380px, 1920px);
+    font-size: clamped(14px, 18px, 380px, 1920px);
     line-height: 1.65;
     color: rgba($secondary, 0.88);
   }
